@@ -29,6 +29,14 @@ let activeTab = 'captures';
 let selectedCapture = null;
 let cachedCards = [];
 
+function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 async function hashPin(pin) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -106,11 +114,46 @@ export async function renderVault(allCards = []) {
     savedSparks.forEach((card) => {
       const item = document.createElement('div');
       item.className = 'vault-spark-card';
+      const thumbHtml = card.image
+        ? `<img class="vault-spark-thumb" src="${escapeHtml(card.image)}" alt="${escapeHtml(card.imageAlt || card.title)}" loading="lazy" />`
+        : '';
+      const deepNote = card.deep || card.highlight || '';
+
       item.innerHTML = `
-        <span class="tag">${card.category}</span>
-        <h3>${card.title}</h3>
-        <p>${card.text || card.deep || ''}</p>
+        ${thumbHtml}
+        <div class="vault-spark-info">
+          <div class="vault-spark-head">
+            <span class="tag">${escapeHtml(card.category)}</span>
+            <button type="button" class="vault-unsave-btn">QUITAR</button>
+          </div>
+          <h3>${escapeHtml(card.title)}</h3>
+          <p>${escapeHtml(card.text || card.highlight || card.deep || '')}</p>
+          ${deepNote ? `<div class="vault-spark-deep">${escapeHtml(deepNote)}</div>` : ''}
+        </div>
       `;
+
+      const thumbEl = item.querySelector('.vault-spark-thumb');
+      if (thumbEl) {
+        thumbEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.dispatchEvent(new CustomEvent('bento:open-lightbox', { detail: card }));
+        });
+      }
+
+      const unsaveBtn = item.querySelector('.vault-unsave-btn');
+      unsaveBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const updated = await updateCardState(card.id, { saved: false });
+        window.dispatchEvent(new CustomEvent('bento:state-changed', { detail: updated }));
+        renderVault();
+      });
+
+      const deepBox = item.querySelector('.vault-spark-deep');
+      if (deepBox) {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', () => deepBox.classList.toggle('open'));
+      }
+
       vaultGrid.appendChild(item);
     });
   }

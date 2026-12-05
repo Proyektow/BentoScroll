@@ -21,7 +21,7 @@ export async function getCardState(id) {
   return new Promise((resolve) => {
     const tx = db.transaction('state', 'readonly');
     const req = tx.objectStore('state').get(id);
-    req.onsuccess = () => resolve(req.result || { id, seen: false, saved: false });
+    req.onsuccess = () => resolve(req.result || { id, seen: false, saved: false, liked: false });
   });
 }
 
