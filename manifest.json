@@ -1,7 +1,7 @@
 {
-  "name": "BENTOSCROLL — Suite Local",
+  "name": "BENTOSCROLL — Feed Visual de Curiosidad",
   "short_name": "BentoScroll",
-  "description": "Suite local-first: feed tech/IA, mapa de niebla, escáner óptico, lab táctil y bóveda privada.",
+  "description": "Feed visual anti-doomscroll con imágenes de ciencia, arte, historia y espacio, mapa de niebla, escáner óptico, lab táctil y bóveda privada.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f4f2",

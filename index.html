@@ -2,15 +2,19 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#f4f4f2" />
-  <title>BENTOSCROLL — Suite Local</title>
+  <meta name="description" content="BentoScroll: tu feed visual anti-doomscroll para descubrir imágenes fascinantes, ciencia, arte, historia y retos locales 100% offline." />
+  <title>BENTOSCROLL — Feed Visual de Curiosidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <!-- VISTA 1: FEED -->
+  <!-- VISTA 1: FEED VISUAL EDITORIAL -->
   <section id="view-feed" class="view active">
     <header class="hud">
       <div class="progress-track" id="progress-track"></div>
@@ -18,19 +22,24 @@
         <div class="hud-brand">
           <img src="./icon.svg" alt="BentoScroll" class="bentokit-logo" />
           <div class="brand-text">
-            <span class="brand-name"><span class="accent-red">BENTO</span>SCROLL</span>
-            <span class="brand-sub" id="stat-seen">0 LEÍDAS · OFFLINE</span>
+            <h1 class="brand-name"><span class="accent-red">BENTO</span>SCROLL</h1>
+            <span class="brand-sub" id="stat-seen">0 VISTAS · 0 GUARDADAS</span>
           </div>
         </div>
         <div class="hud-actions">
-          <button id="btn-theme" class="hud-box-btn" title="Modo Oscuro E-Ink" aria-label="Cambiar tema">☾</button>
-          <button id="btn-sync" class="hud-box-btn" title="Descargar nuevas píldoras con red">
+          <button id="btn-layout" class="hud-box-btn hud-icon-btn" title="Cambiar entre Feed y Cuadrícula Explorar" aria-label="Cambiar vista">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          </button>
+          <button id="btn-sync" class="hud-box-btn" title="Descargar nuevas píldoras ilustradas desde Wikipedia">
             <span id="sync-label">RED +</span>
           </button>
-          <button id="btn-shuffle" class="hud-box-btn" title="Mezclar feed" aria-label="Mezclar">↻</button>
+          <button id="btn-shuffle" class="hud-box-btn" title="Mezclar tarjetas del feed" aria-label="Mezclar">↻</button>
+          <button id="btn-theme" class="hud-box-btn" title="Modo Oscuro E-Ink" aria-label="Cambiar tema">☾</button>
         </div>
       </div>
     </header>
+
+    <div id="stories-rail" class="stories-rail" aria-label="Temas de aprendizaje"></div>
     <main id="feed" class="feed-container"></main>
   </section>
 
@@ -39,7 +48,7 @@
     <div class="module-shell">
       <header class="sub-header">
         <div>
-          <h1 class="sub-title"><span class="accent-red">BENTO</span> NIEBLA</h1>
+          <h2 class="sub-title"><span class="accent-red">BENTO</span> NIEBLA</h2>
           <p class="sub-desc" id="fog-stats">0 ZONAS · ZOOM 15x</p>
         </div>
         <button id="btn-fog-gps" class="status-badge gps">RED/GPS</button>
@@ -65,7 +74,7 @@
     <div class="scanner-shell">
       <header class="sub-header">
         <div>
-          <h1 class="sub-title"><span class="accent-red">BENTO</span> ÓPTICA</h1>
+          <h2 class="sub-title"><span class="accent-red">BENTO</span> ÓPTICA</h2>
           <p class="sub-desc">ALMACENAMIENTO 100% PRIVADO EN APP</p>
         </div>
         <button id="btn-flip-cam" class="hud-box-btn">GIRAR</button>
@@ -96,7 +105,7 @@
     <div class="module-shell">
       <header class="sub-header">
         <div>
-          <h1 class="sub-title"><span class="accent-red">BENTO</span> LAB</h1>
+          <h2 class="sub-title"><span class="accent-red">BENTO</span> LAB</h2>
           <p class="sub-desc">FÍSICA TÁCTIL Y SONIDO LOCAL</p>
         </div>
         <div class="segmented-tabs">
@@ -139,7 +148,7 @@
     <div id="vault-content" class="vault-shell">
       <header class="sub-header">
         <div>
-          <h1 class="sub-title"><span class="accent-red">BENTO</span> BÓVEDA</h1>
+          <h2 class="sub-title"><span class="accent-red">BENTO</span> BÓVEDA</h2>
           <p class="sub-desc" id="vault-summary">0 CAPTURAS · 0 PÍLDORAS</p>
         </div>
         <div style="display:flex;gap:6px;align-items:center">
@@ -167,6 +176,23 @@
       </div>
     </div>
   </div>
+
+  <!-- MODAL VISOR DE IMAGEN (LIGHTBOX) -->
+  <div id="image-lightbox" class="modal hidden" role="dialog" aria-modal="true" aria-label="Visor de imagen">
+    <div class="lightbox-card">
+      <button id="lightbox-close" class="lightbox-close-btn" aria-label="Cerrar visor">✕</button>
+      <div class="lightbox-img-wrap">
+        <img id="lightbox-img" alt="" />
+      </div>
+      <div class="lightbox-meta">
+        <span class="tag" id="lightbox-cat"></span>
+        <h3 id="lightbox-title"></h3>
+        <p id="lightbox-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- BARRA DE NAVEGACIÓN INFERIOR -->
   <nav class="bottom-nav">
